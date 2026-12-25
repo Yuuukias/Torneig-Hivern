@@ -96,8 +96,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 /* Solo nombres de equipo: esta página es pública. */
 const INI=['Entre Amics','MileniBoomers','Espantaabuelas','Equipo Tanga','David Simio','Masnou prime','CVF Verd','CVF Negre','Santi Te Amo','La Doble P','Els MARVEL','Toca y Reza','Calvos','Dinastia','Saque y desastre','basaltar','Jhony me acuerdo','A última hora','Superchicha2','Club ñolei Lloret'];
 const L='ABCDEFGH';
-let S={v:1,n:'Torneo de vóley',pts:25,modo:'0',rep:true,ng:4,vu:2,q:2,ini:570,cv:4,pi:4,du:12,gap:3,com:0,ret:0,tar:960,qui:false,ter:false,fs:false,hf:1125,sq:21,eq:INI.map((n,i)=>({id:'t'+(i+1),n})),r:{}},hist=[],tab='G',B={};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.v===1&&Array.isArray(o.eq)&&o.r){S={...S,cv:0,...o};/* quien ya tenía la app abierta conserva equipos y sorteo */if(!S.cv){S.cv=1;S.ini=570;S.gap=3}if(S.cv<2){S.cv=2;S.fs=false;S.hf=1065}if(S.cv<3){S.cv=3;/* inscritos el 24/12: se suman al final, sin mover a nadie de grupo */for(const n of INI.slice(18))if(!S.eq.some(t=>t.n.trim().toLowerCase()===n.toLowerCase()))S.eq.push({id:'t'+S.sq++,n})}if(S.cv<4){S.cv=4;S.tar=960;S.hf=1125}}}catch{}
+let S={v:1,n:'Torneo de vóley',pts:25,modo:'0',rep:true,ng:4,vu:1.5,q:2,ini:570,cv:5,pi:4,du:12,gap:3,com:0,ret:0,tar:900,qui:false,ter:false,fs:false,hf:1065,sq:21,eq:INI.map((n,i)=>({id:'t'+(i+1),n})),r:{}},hist=[],tab='G',B={};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.v===1&&Array.isArray(o.eq)&&o.r){S={...S,cv:0,...o};/* quien ya tenía la app abierta conserva equipos y sorteo */if(!S.cv){S.cv=1;S.ini=570;S.gap=3}if(S.cv<2){S.cv=2;S.fs=false;S.hf=1065}if(S.cv<3){S.cv=3;/* inscritos el 24/12: se suman al final, sin mover a nadie de grupo */for(const n of INI.slice(18))if(!S.eq.some(t=>t.n.trim().toLowerCase()===n.toLowerCase()))S.eq.push({id:'t'+S.sq++,n})}if(S.cv<4){S.cv=4;S.tar=960;S.hf=1125}if(S.cv<5){S.cv=5;S.vu=1.5;S.tar=900;S.hf=1065}}}catch{}
 const CA=['Oro','Plata','Bronce','Cobre'],F2=()=>NG()>=2;
 const T=id=>S.eq.find(t=>t.id===id);
 
@@ -115,8 +115,9 @@ function build(k,seeds){
   return o}
 const NG=()=>Math.min(S.ng,S.eq.length>>1);
 const grp=g=>S.eq.filter((t,i)=>i%NG()===g);
-function liga(ids,n0){const a=[...ids],o=[];if(a.length%2)a.push(null);const n=a.length;
-  for(let v=0;v<n0;v++){const b=[...a];for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const x=b[i],y=b[n-1-i];if(x&&y)o.push({x,y,v,rd:v*(n-1)+r})}b.splice(1,0,b.pop())}}return o}
+/* n0 = 1.5: todos contra todos una vez y 2 partidos más por equipo (contra sus vecinos de lista) */
+function liga(ids,n0){const a=[...ids],o=[],N=ids.length,vec=(x,y)=>{const d=Math.abs(ids.indexOf(x)-ids.indexOf(y));return d===1||d===N-1};if(a.length%2)a.push(null);const n=a.length;
+  for(let v=0;v<n0;v++){const b=[...a];for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const x=b[i],y=b[n-1-i];if(x&&y&&(n0-v>=1||vec(x,y)))o.push({x,y,v,rd:v*(n-1)+r})}b.splice(1,0,b.pop())}}return o}
 function groups(){const o=[];for(let g=0;g<NG();g++)liga(grp(g).map(t=>t.id),S.vu).forEach(({x,y,v,rd})=>o.push({id:'G'+[x,y].sort().join('-')+'-'+v,k:'G',g,v,rd,a:{t:v%2?y:x},b:{t:v%2?x:y}}));return o}
 /* tarde: los primeros al oro, los segundos a la plata... */
 const mem=c=>{const o=pos(c+1,c+1);if(c===3&&S.qui)o.push(...pos(5,99));return o};
@@ -303,9 +304,9 @@ function setup(){
   const o=(v,L)=>L.map(([k,n])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${n}</option>`).join('');
   open(`<h3>Ajustes</h3><label>Nombre del torneo<input id="nm" value="${esc(S.n)}"></label>
   <div class="bt two"><label>Empieza a las<input type="time" id="hi" value="${hm(S.ini).padStart(5,'0')}"></label><label>Pistas<select id="pi">${o(S.pi,[1,2,3,4,5,6].map(n=>[n,n]))}</select></label>
-  <label>Cada partido<select id="md">${o('03'.includes(S.modo)?S.modo+'-':S.modo+'-'+S.pts,[['0-','Por tiempo'],['3-','Al mejor de 3 sets'],['1-25','1 set a 25'],['1-21','1 set a 21'],['1-15','1 set a 15']])}</select></label><label>Tiempo por partido<select id="du">${o(S.du,[8,10,12,15,20,25,30,35,40,45,50,60,75,90].map(n=>[n,n+' min']))}</select></label>
+  <label>Cada partido<select id="md">${o('03'.includes(S.modo)?S.modo+'-':S.modo+'-'+S.pts,[['0-','Por tiempo'],['3-','Al mejor de 3 sets'],['1-25','1 set a 25'],['1-21','1 set a 21'],['1-15','1 set a 15']])}</select></label><label>Tiempo por partido<select id="du">${o(S.du,[8,9,10,12,15,20,25,30,35,40,45,50,60,75,90].map(n=>[n,n+' min']))}</select></label>
   <label>Cambio de equipos<select id="ga">${o(S.gap,[0,2,3,5,8,10,15].map(n=>[n,n+' min']))}</select></label>${F2()?`<label>La tarde empieza a las<input type="time" id="ta" value="${hm(S.tar).padStart(5,'0')}"></label>`:''}<label${F2()?' hidden':''}>Pausa antes de las finales<select id="co">${o(S.com,[0,15,30,45,60,90,120].map(n=>[n,n?n+' min':'Sin pausa']))}</select></label>
-  <label>Grupos<select id="gn">${o(S.ng,[[0,'Sin grupos'],[1,'Todos contra todos'],...[2,3,4,5,6].map(n=>[n,n+' grupos'])])}</select></label><label>En el grupo juegan<select id="vu">${o(S.vu,[[1,'Una vez'],[2,'Ida y vuelta'],[3,'3 veces'],[4,'4 veces']])}</select></label><label${F2()?' hidden':''}>Pasan al cuadro oro<select id="qu">${o(S.q,[1,2,3,4,8].map(n=>[n,n+' por grupo']))}</select></label>
+  <label>Grupos<select id="gn">${o(S.ng,[[0,'Sin grupos'],[1,'Todos contra todos'],...[2,3,4,5,6].map(n=>[n,n+' grupos'])])}</select></label><label>En el grupo juegan<select id="vu">${o(S.vu,[[1,'Una vez'],[1.5,'Una vez y 2 partidos más'],[2,'Ida y vuelta'],[3,'3 veces'],[4,'4 veces']])}</select></label><label${F2()?' hidden':''}>Pasan al cuadro oro<select id="qu">${o(S.q,[1,2,3,4,8].map(n=>[n,n+' por grupo']))}</select></label>
   <label>Retraso<select id="re">${o(S.ret,[0,5,10,15,20,25,30,40,50,60,75,90,120].map(n=>[n,n?n+' min':'Vamos a la hora']))}</select></label></div>
   ${F2()?`<label class="ck"><input type="checkbox" id="qi"${S.qui?' checked':''}>Los 5.º de grupo también juegan por la tarde, en cobre</label><label class="ck"><input type="checkbox" id="te"${S.ter?' checked':''}>Partido por el 3.er puesto</label><label class="ck"><input type="checkbox" id="sq"${S.fs?' checked':''}>Finales a horas distintas, para poder verlas todas</label>${S.fs?'':`<label>Hora de las finales, todas a la vez<input type="time" id="hf" value="${hm(S.hf).padStart(5,'0')}"></label>`}`:''}<label class="ck"${F2()?' hidden':''}><input type="checkbox" id="rp"${S.rep?' checked':''}>Segundo cuadro para el resto (plata, o repesca si no hay grupos)</label>
   <p style="font-size:24px;font-weight:700" id="fi" role="status"></p><div class="bt"><button class="p" data-x="no">Listo</button></div>`,()=>{});sum()}
