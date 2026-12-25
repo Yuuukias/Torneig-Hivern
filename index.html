@@ -94,10 +94,10 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--red)
 const KEY='torneo-volei-cuadro-3',$=s=>document.querySelector(s),D=$('#dl');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 /* Solo nombres de equipo: esta página es pública. */
-const INI=['Entre Amics','MileniBoomers','Espantaabuelas','Equipo Tanga','David Simio','Masnou prime','CVF Verd','CVF Negre','Santi Te Amo','La Doble P','Els MARVEL','Toca y Reza','Calvos','Dinastia','Saque y desastre','basaltar','Jhony me acuerdo','A última hora'];
+const INI=['Entre Amics','MileniBoomers','Espantaabuelas','Equipo Tanga','David Simio','Masnou prime','CVF Verd','CVF Negre','Santi Te Amo','La Doble P','Els MARVEL','Toca y Reza','Calvos','Dinastia','Saque y desastre','basaltar','Jhony me acuerdo','A última hora','Superchicha2','Club ñolei Lloret'];
 const L='ABCDEFGH';
-let S={v:1,n:'Torneo de vóley',pts:25,modo:'0',rep:true,ng:4,vu:2,q:2,ini:570,cv:2,pi:4,du:12,gap:3,com:0,ret:0,tar:900,qui:false,ter:false,fs:false,hf:1065,sq:19,eq:INI.map((n,i)=>({id:'t'+(i+1),n})),r:{}},hist=[],tab='G',B={};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.v===1&&Array.isArray(o.eq)&&o.r){S={...S,cv:0,...o};/* quien ya tenía la app abierta conserva equipos y sorteo */if(!S.cv){S.cv=1;S.ini=570;S.gap=3}if(S.cv<2){S.cv=2;S.fs=false;S.hf=1065}}}catch{}
+let S={v:1,n:'Torneo de vóley',pts:25,modo:'0',rep:true,ng:4,vu:2,q:2,ini:570,cv:4,pi:4,du:12,gap:3,com:0,ret:0,tar:960,qui:false,ter:false,fs:false,hf:1125,sq:21,eq:INI.map((n,i)=>({id:'t'+(i+1),n})),r:{}},hist=[],tab='G',B={};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.v===1&&Array.isArray(o.eq)&&o.r){S={...S,cv:0,...o};/* quien ya tenía la app abierta conserva equipos y sorteo */if(!S.cv){S.cv=1;S.ini=570;S.gap=3}if(S.cv<2){S.cv=2;S.fs=false;S.hf=1065}if(S.cv<3){S.cv=3;/* inscritos el 24/12: se suman al final, sin mover a nadie de grupo */for(const n of INI.slice(18))if(!S.eq.some(t=>t.n.trim().toLowerCase()===n.toLowerCase()))S.eq.push({id:'t'+S.sq++,n})}if(S.cv<4){S.cv=4;S.tar=960;S.hf=1125}}}catch{}
 const CA=['Oro','Plata','Bronce','Cobre'],F2=()=>NG()>=2;
 const T=id=>S.eq.find(t=>t.id===id);
 
@@ -160,23 +160,26 @@ function plan(){
 function slots(){
   const all=Object.values(B),gm=all.filter(m=>m.k==='G'),A=all.filter(m=>m.k!=='G'),dep=m=>[m.a,m.b].map(r=>r.w||r.l).filter(Boolean),ult=A.find(m=>m.k==='C'&&m.nr===1&&!m.third),al={};
   let t=0;H={};
-  const RR=(gm,tar)=>{
+  const RR=(gm,tar,P=Array.from({length:S.pi},(_,i)=>i+1))=>{
   /* grupos: nadie juega dos veces a la vez y se reparte el descanso */
   let seed=7,best=null;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
   const kk=r=>r.t||r.g+'/'+r.p,L0={},Rn={};gm.forEach(m=>Rn[m.g]=Math.max(Rn[m.g]||0,m.rd+1));gm.forEach(m=>[kk(m.a),kk(m.b)].forEach(x=>L0[x]=(L0[x]||0)+1));
-  for(let it=0;it<(gm.length>100?60:300)&&gm.length;it++){
+  for(let it=0;it<(gm.length>100?60:P.length===1?1500:300)&&gm.length;it++){
     const last={},run={},lft={...L0},q=[...gm],out=[];let cost=0,k=0;
     while(q.length){const busy=new Set,pk=[];
-      while(pk.length<S.pi){let b=-1,bs=-1e9;q.forEach((m,i)=>{const x=kk(m.a),y=kk(m.b);if(busy.has(x)||busy.has(y))return;
+      while(pk.length<P.length){let b=-1,bs=-1e9;q.forEach((m,i)=>{const x=kk(m.a),y=kk(m.b);if(busy.has(x)||busy.has(y))return;
           const d=Math.min(k-(last[x]??-9),k-(last[y]??-9)),sc=(d<2?-20-10*Math.max(run[x]||0,run[y]||0):0)+Math.min(d,5)*2+(it%2?(lft[x]+lft[y])*3-m.rd*.1:-(m.rd+.5)/Rn[m.g]*150)+(it>1?rnd()*(it%20):0);if(sc>bs){bs=sc;b=i}});
         if(b<0)break;const m=q.splice(b,1)[0];pk.push(m);busy.add(kk(m.a));busy.add(kk(m.b))}
       for(const x of busy){const g=k-(last[x]??k-2);run[x]=g===1?run[x]+1:1;if(g===1)cost+=run[x]>2?200:10;if(g>4)cost+=(g-4)*4;last[x]=k;lft[x]--}
       out.push(pk);k++}
     cost+=k*300;if(!best||cost<best.cost)best={cost,out}}
-  for(const pk of best?.out||[]){const fr=Array.from({length:S.pi},(_,i)=>i+1),put=(m,p)=>{H[m.id]={t,p,tar};fr.splice(fr.indexOf(p),1)};
+  for(const pk of best?.out||[]){const fr=[...P],put=(m,p)=>{H[m.id]={t,p,tar};fr.splice(fr.indexOf(p),1)};
     pk.filter(m=>{if(fr.includes(m.g+1)){put(m,m.g+1);return false}return true}).forEach(m=>put(m,fr[0]));t++}
   };
-  RR(gm);T0=t;
+  /* cada grupo juega siempre en su pista (o en sus pistas, si sobran) */
+  const ng=NG(),w=ng?Math.floor(S.pi/ng):0;
+  if(w){let mx=0;for(let g=0;g<ng;g++){t=0;RR(gm.filter(m=>m.g===g),false,Array.from({length:w},(_,i)=>g*w+i+1));mx=Math.max(mx,t)}t=mx}else RR(gm);
+  T0=t;
   if(F2()){
     const tm=all.filter(m=>m.k==='T'),fm=all.filter(m=>m.k==='F').sort((x,y)=>y.g-x.g||x.i-y.i),cs=[...new Set(tm.map(m=>m.g))];
     if(cs.length<=S.pi){
