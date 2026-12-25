@@ -83,11 +83,18 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--red)
 .fgr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.fgr .gr{padding:10px 14px 14px}.fgr h2{margin-bottom:8px!important}.fb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;align-items:center}.fb>div:first-child:not(.m){display:grid;gap:52px}.fb .champ{margin-bottom:8px;padding:6px}.fb .champ strong{font-size:28px}.fb.te{margin-top:12px}.fb .gan{margin:0}
 .pau td{padding:5px 10px!important;background:var(--yel);font-weight:600}
 @media(max-width:700px){.fgr{grid-template-columns:minmax(0,1fr)}.fb{gap:18px}}
+#hojas{display:none}
+@media print{body.pista>*:not(#hojas){display:none!important}body.pista #hojas{display:block}
+#hojas section{break-after:page;color:#000}#hojas section:last-child{break-after:auto}#hojas h2{margin:0;font-size:36pt;line-height:1;font-weight:700}#hojas p{margin:1mm 0 3mm;font-size:14pt}
+#hojas table{width:calc(100% - 1mm);border-collapse:collapse;table-layout:fixed}#hojas tr{height:8.4mm;break-inside:avoid}#hojas th,#hojas td{border:1px solid #888;padding:0 2mm;line-height:1.05;font-size:16pt}
+#hojas th{width:27mm;text-align:left;font-weight:700;white-space:nowrap}#hojas small{font-size:10pt;font-weight:500;margin-left:1.5mm}#hojas .eqp{font-weight:600}#hojas td:nth-child(2){text-align:right}#hojas .cas{width:12mm;padding:0;text-align:center}#hojas .cas i{display:inline-block;width:6.2mm;height:6.2mm;border:.6mm solid #000;border-radius:1mm;font:700 14pt/5mm 'Barlow Condensed',Arial,sans-serif;vertical-align:middle}#hojas td:nth-child(3){border-right:0}#hojas td:nth-child(4){border-left:0}#hojas td:nth-child(2){border-right:0}#hojas td:nth-child(5){border-left:0}
+#hojas .por{font-size:9.5pt;color:#555;vertical-align:bottom;padding-bottom:.6mm;text-align:left!important}#hojas .ban{height:7mm}#hojas .ban td{background:#ffd43b;font-weight:700;text-align:left!important;font-size:13pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <header><h1 id="ttl"></h1><button id="tG">Grupos</button><button id="tT">Tarde</button><button id="tF">Finales</button><button id="tH">Cronograma</button><button id="tC">Cuadro</button><button id="tR">Repesca</button><button id="un">Deshacer</button><button id="eq">Equipos</button><button id="aj">Ajustes</button><button id="fs">Pantalla completa</button></header>
 <div id="wrap"><div id="br"></div></div>
+<div id="hojas"></div>
 <dialog id="dl"></dialog><div id="to" role="status"></div>
 <script>
 {
@@ -96,8 +103,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 /* Solo nombres de equipo: esta página es pública. */
 const INI=['Entre Amics','MileniBoomers','Espantaabuelas','Equipo Tanga','David Simio','Masnou prime','CVF Verd','CVF Negre','Santi Te Amo','La Doble P','Els MARVEL','Toca y Reza','Calvos','Dinastia','Saque y desastre','basaltar','Jhony me acuerdo','A última hora','Superchicha2','Club ñolei Lloret'];
 const L='ABCDEFGH';
-let S={v:1,n:'Torneo de vóley',pts:25,modo:'0',rep:true,ng:4,vu:1.5,q:2,ini:570,cv:5,pi:4,du:12,gap:3,com:0,ret:0,tar:900,qui:false,ter:false,fs:false,hf:1065,sq:21,eq:INI.map((n,i)=>({id:'t'+(i+1),n})),r:{}},hist=[],tab='G',B={};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.v===1&&Array.isArray(o.eq)&&o.r){S={...S,cv:0,...o};/* quien ya tenía la app abierta conserva equipos y sorteo */if(!S.cv){S.cv=1;S.ini=570;S.gap=3}if(S.cv<2){S.cv=2;S.fs=false;S.hf=1065}if(S.cv<3){S.cv=3;/* inscritos el 24/12: se suman al final, sin mover a nadie de grupo */for(const n of INI.slice(18))if(!S.eq.some(t=>t.n.trim().toLowerCase()===n.toLowerCase()))S.eq.push({id:'t'+S.sq++,n})}if(S.cv<4){S.cv=4;S.tar=960;S.hf=1125}if(S.cv<5){S.cv=5;S.vu=1.5;S.tar=900;S.hf=1065}}}catch{}
+let S={v:1,n:'Torneo de vóley',pts:25,modo:'0',rep:true,ng:4,vu:1.5,q:2,ini:570,cv:6,pi:4,du:12,gap:3,com:0,ret:0,tar:855,qui:true,ter:false,fs:false,hf:1065,sq:21,eq:INI.map((n,i)=>({id:'t'+(i+1),n})),r:{}},hist=[],tab='G',B={};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.v===1&&Array.isArray(o.eq)&&o.r){S={...S,cv:0,...o};/* quien ya tenía la app abierta conserva equipos y sorteo */if(!S.cv){S.cv=1;S.ini=570;S.gap=3}if(S.cv<2){S.cv=2;S.fs=false;S.hf=1065}if(S.cv<3){S.cv=3;/* inscritos el 24/12: se suman al final, sin mover a nadie de grupo */for(const n of INI.slice(18))if(!S.eq.some(t=>t.n.trim().toLowerCase()===n.toLowerCase()))S.eq.push({id:'t'+S.sq++,n})}if(S.cv<4){S.cv=4;S.tar=960;S.hf=1125}if(S.cv<5){S.cv=5;S.vu=1.5;S.tar=900;S.hf=1065}if(S.cv<6){S.cv=6;S.qui=true;S.tar=855}}}catch{}
 const CA=['Oro','Plata','Bronce','Cobre'],F2=()=>NG()>=2;
 const T=id=>S.eq.find(t=>t.id===id);
 
@@ -120,7 +127,16 @@ function liga(ids,n0){const a=[...ids],o=[],N=ids.length,vec=(x,y)=>{const d=Mat
   for(let v=0;v<n0;v++){const b=[...a];for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const x=b[i],y=b[n-1-i];if(x&&y&&(n0-v>=1||vec(x,y)))o.push({x,y,v,rd:v*(n-1)+r})}b.splice(1,0,b.pop())}}return o}
 function groups(){const o=[];for(let g=0;g<NG();g++)liga(grp(g).map(t=>t.id),S.vu).forEach(({x,y,v,rd})=>o.push({id:'G'+[x,y].sort().join('-')+'-'+v,k:'G',g,v,rd,a:{t:v%2?y:x},b:{t:v%2?x:y}}));return o}
 /* tarde: los primeros al oro, los segundos a la plata... */
-const mem=c=>{const o=pos(c+1,c+1);if(c===3&&S.qui)o.push(...pos(5,99));return o};
+/* con S.qui juegan todos: se ordenan por puesto en el grupo y, a igual puesto, por resultados, y se reparten a partes iguales */
+const nCat=()=>Math.max(1,Math.min(4,Math.floor(S.eq.length/3)));
+function mem(c){if(!S.qui)return pos(c+1,c+1);
+  if(!TB.mem){const n=S.eq.length,k=nCat(),o=Array.from({length:k},()=>[]),lim=[];for(let i=0,a=0;i<k;i++)lim.push(a+=Math.floor(n/k)+(i<n%k?1:0));
+    let x=0;for(let p=1;x<n;p++){const G=pos(p,p),cs=G.map((_,i)=>lim.findIndex(l=>x+i<l)),una=new Set(cs).size===1;G.forEach((g,i)=>o[cs[i]].push(una?g:{p,k:i+1}));x+=G.length}TB.mem=o}
+  return TB.mem[c]||[]}
+function rank(p){return TB['r'+p]??=pos(p,p).map(r=>table(r.g-1)[p-1]).filter(Boolean).sort((x,y)=>y.w/(y.j||1)-x.w/(x.j||1)||(y.f-y.c)/(y.j||1)-(x.f-x.c)/(x.j||1)||y.f/(y.j||1)-x.f/(x.j||1))}
+/* categoría que le tocaría a un equipo con la clasificación de ahora */
+const catDe=id=>CA.findIndex((_,c)=>mem(c).some(r=>(r.k?rank(r.p)[r.k-1]:table(r.g-1)[r.p-1])?.id===id));
+const pl=r=>r.k?(r.k===1?'Mejor '+r.p+'.º':r.p+'.º n.º '+r.k):r.p+'.º grupo '+L[r.g-1];
 function tarde(){const o=[];CA.forEach((_,c)=>{const M=mem(c);if(M.length<2)return;
     liga(M.map((_,i)=>i+1),1).forEach(({x,y,rd})=>o.push({id:'T'+c+'-'+Math.min(x,y)+'-'+Math.max(x,y),k:'T',g:c,rd,a:M[x-1],b:M[y-1]}));
     const f={id:'F'+c+'-f',k:'F',g:c,r:1,i:0,nr:1,a:{c,p:1},b:{c,p:2}};
@@ -164,7 +180,7 @@ function slots(){
   const RR=(gm,tar,P=Array.from({length:S.pi},(_,i)=>i+1))=>{
   /* grupos: nadie juega dos veces a la vez y se reparte el descanso */
   let seed=7,best=null;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-  const kk=r=>r.t||r.g+'/'+r.p,L0={},Rn={};gm.forEach(m=>Rn[m.g]=Math.max(Rn[m.g]||0,m.rd+1));gm.forEach(m=>[kk(m.a),kk(m.b)].forEach(x=>L0[x]=(L0[x]||0)+1));
+  const kk=r=>r.t||[r.g,r.p,r.k].join('/'),L0={},Rn={};gm.forEach(m=>Rn[m.g]=Math.max(Rn[m.g]||0,m.rd+1));gm.forEach(m=>[kk(m.a),kk(m.b)].forEach(x=>L0[x]=(L0[x]||0)+1));
   for(let it=0;it<(gm.length>100?60:P.length===1?1500:300)&&gm.length;it++){
     const last={},run={},lft={...L0},q=[...gm],out=[];let cost=0,k=0;
     while(q.length){const busy=new Set,pk=[];
@@ -187,7 +203,7 @@ function slots(){
       /* cada categoría juega toda la tarde en su pista: liguilla, semifinales y final */
       const put=(m,t,p)=>H[m.id]={t,p,tar:true},fi=[];
       cs.forEach((c,i)=>{let k=T0;const p=i+1,de=f=>fm.filter(m=>m.g===c&&f(m));
-        tm.filter(m=>m.g===c).sort((x,y)=>x.rd-y.rd).forEach(m=>put(m,k++,p));k++;
+        const li=tm.filter(m=>m.g===c);if(li.length>6){t=T0;RR(li,true,[p]);k=t}else li.sort((x,y)=>x.rd-y.rd).forEach(m=>put(m,k++,p));k++;
         const se=de(m=>m.nr===2);se.forEach(m=>put(m,k++,p));if(se.length)k++;
         de(m=>m.third).forEach(m=>put(m,k++,p));fi.push({m:de(m=>m.nr===1&&!m.third)[0],k,p,c})});
       let k=0;fi.sort((x,y)=>x.k-y.k||y.c-x.c).forEach(f=>{k=S.fs?Math.max(k,f.k):f.k;put(f.m,k++,f.p);H[f.m.id].jf=true});
@@ -207,7 +223,7 @@ function slots(){
     /* en el cuadro, al menos un turno de descanso entre partidos */
     const ok=q.filter(m=>dep(m).every(d=>H[d]&&H[d].t<t-1)&&(m!==ult||A.every(x=>x===m||H[x.id]&&H[x.id].t<t))).map(m=>[m,alt(m),Math.max(-9,...dep(m).map(d=>H[d].t))]).sort((x,y)=>y[1]-x[1]||x[2]-y[2]||(x[0].k==='C')-(y[0].k==='C')).slice(0,S.pi);
     ok.forEach(([m],i)=>H[m.id]={t,p:i+1,fin:f0});q=q.filter(m=>!H[m.id]);t++}}
-const who=r=>r.t||(r.c!=null?gDone(r.c,'T')?table(r.c,'T')[r.p-1]?.id:0:0)||(r.g?gDone(r.g-1)?table(r.g-1)[r.p-1]?.id:0:0)||(r.w?S.r[r.w]?.w:S.r[r.l]?.l)||null;
+const who=r=>r.t||(r.k?Object.values(B).every(m=>m.k!=='G'||S.r[m.id])?rank(r.p)[r.k-1]?.id:0:0)||(r.c!=null?gDone(r.c,'T')?table(r.c,'T')[r.p-1]?.id:0:0)||(r.g?gDone(r.g-1)?table(r.g-1)[r.p-1]?.id:0:0)||(r.w?S.r[r.w]?.w:S.r[r.l]?.l)||null;
 const pair=m=>[who(m.a),who(m.b)];
 function prune(){let n=0,again=true;while(again){again=false;TB={};for(const id in S.r){const m=B[id],p=m&&pair(m),x=S.r[id];if(!m||!p.includes(x.w)||!p.includes(x.l)){delete S.r[id];n++;again=true}}}return n}
 const rn=(m)=>({1:'Final',2:'Semifinales',4:'Cuartos',8:'Octavos',16:'Dieciseisavos'})[m];
@@ -225,7 +241,7 @@ function draw(){
   const r0=ms.find(m=>m.r===R[0]&&!m.third),full=r0.nr,rows=two||R.length<2?full:full/2;
   const card=m=>{const p=pair(m),x=S.r[m.id],rdy=p[0]&&p[1];
     return`<div class="m${rdy?'':' wait'}${x?'':' pend'}" data-m="${m.id}">${[0,1].map(i=>{const t=p[i],w=x&&x.w===t,sc=x&&x.a!=null?(w?x.a:x.b):'',r=i?m.b:m.a;
-      return`<div class="t${!t?' tbd':x?' done '+(w?'win':'lose'):rdy?' go':''}" data-t="${t||''}" data-s="${r.t?1:''}"${rdy?' tabindex="0" role="button"':''}><span>${t?esc(T(t).n):r.l?'Perdedor '+name(B[r.l]):r.c!=null?r.p+'.º '+CA[r.c].toLowerCase():r.g?r.p+'.º grupo '+L[r.g-1]:''}</span>${sc!==''?`<b>${sc}</b>`:''}</div>`}).join('')}${x?'':`<div class="h"><b>${hm(H[m.id].m)}</b>Pista ${H[m.id].p}</div>`}</div>`};
+      return`<div class="t${!t?' tbd':x?' done '+(w?'win':'lose'):rdy?' go':''}" data-t="${t||''}" data-s="${r.t?1:''}"${rdy?' tabindex="0" role="button"':''}><span>${t?esc(T(t).n):r.l?'Perdedor '+name(B[r.l]):r.c!=null?r.p+'.º '+CA[r.c].toLowerCase():r.p?pl(r):''}</span>${sc!==''?`<b>${sc}</b>`:''}</div>`}).join('')}${x?'':`<div class="h"><b>${hm(H[m.id].m)}</b>Pista ${H[m.id].p}</div>`}</div>`};
   if(tab==='F'){$('#br').style.cssText='';$('#br').innerHTML='<svg aria-hidden="true"></svg><div class="fgr">'+CA.map((n,c)=>{const Q=ms.filter(m=>m.g===c);if(!Q.length)return'';const f=Q.find(m=>m.nr===1&&!m.third),th=Q.find(m=>m.third),x=S.r[f.id],y=th&&S.r[th.id];
       return`<section class="gr"><h2><i class="cx c${c}"></i>${n}</h2><div class="fb"><div>${Q.filter(m=>m.nr===2).map(m=>card(m)).join('')}</div><div><div class="champ${x?' ok':''}" data-d="${f.id}">Campeón ${n.toLowerCase()}<strong>${x?esc(T(x.w).n):'?'}</strong></div>${card(f)}</div></div>${th?`<div class="fb te">${card(th)}<div class="gan" data-d="${th.id}">3.º ${y?esc(T(y.w).n):''}</div></div>`:''}</section>`}).join('')+'</div>';return lines()}
   const pre=r=>{const m=ms.find(m=>m.r===r);return r===R[0]&&ms.filter(m=>m.r===r&&!m.third).length<m.nr?'Previa':rn(m.nr)};
@@ -236,22 +252,30 @@ function draw(){
       return`<div class="col fin" style="grid-column:${c+1};grid-row:2"><div class="champ${x?' ok':''}" data-d="${f.id}">${tab==='R'?(ng?'Campeón plata':'Ganador de la repesca'):'Campeón'}<strong>${x?esc(T(x.w).n):'?'}</strong></div>${card(f)}${th?`<div class="third"><h2>3.er y 4.º puesto</h2>${card(th)}<p class="${y?'ok':''}" data-d="${th.id}">3.º ${y?esc(T(y.w).n):''}</p></div>`:'<i></i>'}</div>`}
     return`<div class="col" style="grid-column:${c+1};grid-row:2;grid-template-rows:repeat(${rows},minmax(0,1fr))">${L.map(m=>{let sp=rows/m.nr,st;if(sp<1){sp=1;st=(m.i>>1)+1}else st=m.i*sp+1;return`<div class="cell" style="grid-row:${st}/span ${sp};grid-column:1">${card(m)}</div>`}).join('')}</div>`}).join('');
   lines()}
-const lb=r=>{const t=who(r);return t?T(t).n:r.p+'.º grupo '+L[r.g-1]};
+const lb=r=>{const t=who(r);return t?T(t).n:pl(r)};
 function gdraw(k){
   const G=Object.values(B).filter(m=>m.k===k).sort((a,b)=>H[a.id].t-H[b.id].t),emp=Object.keys(S.r).length,f2=F2(),N=k==='G'?[...Array(NG()).keys()]:[...new Set(G.map(m=>m.g))].sort(),nom=g=>k==='G'?'Grupo '+L[g]:CA[g],mn=g=>k==='G'?'grupo '+L[g]:CA[g].toLowerCase();$('#br').style.cssText='';
   const fuera=k==='T'&&!S.qui?pos(5,99).map(who).filter(Boolean).map(t=>T(t).n):[];
   $('#br').innerHTML=`<div class="pis" style="--c:${S.pi}">${Array.from({length:S.pi},(_,i)=>{const Q=G.filter(m=>H[m.id].p===i+1&&!S.r[m.id]),m=Q[0],x=Q[1],ok=m&&who(m.a)&&who(m.b);
     return`<div><h2>Pista ${i+1}${m?` <small>${hm(H[m.id].m)}, ${mn(m.g)}</small>`:''}</h2>${m?`<div class="m${ok?'':' wait'}" data-m="${m.id}">${[m.a,m.b].map(r=>`<div class="t ${ok?'go':'tbd'}" data-t="${ok?who(r):''}" data-s=""${ok?' tabindex="0" role="button"':''}><span>${esc(lb(r))}</span></div>`).join('')}</div><div class="gan" data-d="${m.id}">${ok?'Arrastra aquí al ganador':'Falta acabar los grupos'}</div><p>${x?`Después, ${hm(H[x.id].m)}: ${esc(lb(x.a))} – ${esc(lb(x.b))}`:'Último partido de esta fase aquí'}</p>`:'<p>Fase terminada en esta pista</p>'}</div>`}).join('')}</div>
   <div class="gru" style="--c:${Math.min(N.length,4)}">${N.map(g=>{const R=table(g,k),pend=k==='T'&&!R.length||k==='T'&&R.length<mem(g).length,li=pend?mem(g).map(r=>({nm:lb(r),j:0,w:0,f:0,c:0})):R;
-    return`<div class="gr"><div><h2>${k==='T'?`<i class="cx c${g}"></i>`:''}${nom(g)}</h2><button data-g="${k}${g}">Partidos</button></div><div class="gt cab"><span></span><span></span><span>J</span><span>G</span><span>Dif</span></div>${li.map((r,i)=>`<div class="gt${f2?k==='G'?i<4?' c'+i:S.qui?' c3':'':i<4&&li.length>3?' q':'':i<S.q?' q':''}${emp||k==='T'?'':' mv'}" data-t="${r.id||''}"><span>${i+1}</span><span>${esc(r.nm||T(r.id).n)}</span><span>${r.j}</span><span>${r.w}</span><span>${r.f-r.c>0?'+':''}${r.f-r.c}</span></div>`).join('')}</div>`}).join('')}</div>
-  ${f2&&k==='G'?`<p class="ley">Por la tarde: ${CA.map((n,i)=>`<span><i class="cx c${i}"></i>${i+1}.º a ${n.toLowerCase()}</span>`).join('')}</p>`:''}${fuera.length?`<p class="ley">No pasan a la tarde: ${esc(fuera.join(', '))}</p>`:''}`}
+    return`<div class="gr"><div><h2>${k==='T'?`<i class="cx c${g}"></i>`:''}${nom(g)}</h2><button data-g="${k}${g}">Partidos</button></div><div class="gt cab"><span></span><span></span><span>J</span><span>G</span><span>Dif</span></div>${li.map((r,i)=>`<div class="gt${f2?k==='G'?!S.qui?i<4?' c'+i:'':emp&&r.id?' c'+catDe(r.id):'':i<4&&li.length>3?' q':'':i<S.q?' q':''}${emp||k==='T'?'':' mv'}" data-t="${r.id||''}"><span>${i+1}</span><span>${esc(r.nm||T(r.id).n)}</span><span>${r.j}</span><span>${r.w}</span><span>${r.f-r.c>0?'+':''}${r.f-r.c}</span></div>`).join('')}</div>`}).join('')}</div>
+  ${f2&&k==='G'?`<p class="ley">${S.qui?'Juegan todos por la tarde. El color es la categoría según la clasificación del momento: '+CA.slice(0,nCat()).map((n,i)=>`<span><i class="cx c${i}"></i>${n}</span>`).join(''):'Por la tarde: '+CA.map((n,i)=>`<span><i class="cx c${i}"></i>${i+1}.º a ${n.toLowerCase()}</span>`).join('')}</p>`:''}${fuera.length?`<p class="ley">No pasan a la tarde: ${esc(fuera.join(', '))}</p>`:''}`}
 let fil='';
-const lab=(m,i)=>{const r=i?m.b:m.a,t=who(r);return t?T(t).n:r.l?'Perdedor '+name(B[r.l]):r.c!=null?r.p+'.º '+CA[r.c].toLowerCase():r.g?r.p+'.º grupo '+L[r.g-1]:r.w?'Ganador '+name(B[r.w]):''};
+const lab=(m,i)=>{const r=i?m.b:m.a,t=who(r);return t?T(t).n:r.l?'Perdedor '+name(B[r.l]):r.c!=null?r.p+'.º '+CA[r.c].toLowerCase():r.p?pl(r):r.w?'Ganador '+name(B[r.w]):''};
 function hdraw(){
   $('#br').style.cssText='';if(fil&&!T(fil))fil='';const M=Object.values(B),ts=[...new Set(M.map(m=>H[m.id].m))].sort((a,b)=>a-b),col=Array.from({length:S.pi},(_,i)=>i+1);
-  $('#br').innerHTML=`<div class="barra"><h2>Cronograma</h2><select id="fil" aria-label="Destacar un equipo"><option value="">Todos los equipos</option>${S.eq.map(t=>`<option value="${t.id}"${t.id===fil?' selected':''}>${esc(t.n)}</option>`).join('')}</select><button id="pr">Imprimir</button></div>
+  $('#br').innerHTML=`<div class="barra"><h2>Cronograma</h2><select id="fil" aria-label="Destacar un equipo"><option value="">Todos los equipos</option>${S.eq.map(t=>`<option value="${t.id}"${t.id===fil?' selected':''}>${esc(t.n)}</option>`).join('')}</select><button id="pr">Imprimir</button><button id="pp">Imprimir por pista</button></div>
   <div style="overflow-x:auto"><table class="hor" style="min-width:${S.pi*165+70}px"><thead><tr><th style="width:70px">Hora</th>${col.map(c=>`<th>Pista ${c}</th>`).join('')}</tr></thead><tbody>${ts.map((t,i)=>`${i&&t-ts[i-1]>(S.du+S.gap)*2?`<tr class="pau"><td colspan="${S.pi+1}">Pausa hasta las ${hm(t)}</td></tr>`:''}<tr><th>${hm(t)}</th>${col.map(c=>{const m=M.find(m=>H[m.id].m===t&&H[m.id].p===c);if(!m)return'<td></td>';const x=S.r[m.id],p=pair(m),n=i=>x&&x.w===p[i]?`<strong>${esc(lab(m,i))}</strong>`:esc(lab(m,i)),tag=m.k==='G'?'Grupo '+L[m.g]:m.k==='T'?CA[m.g]:m.k==='F'?CA[m.g]+', '+name(m):({C:'Oro',R:'Plata'})[m.k]+', '+name(m);
-    return`<td><button data-h="${m.id}" class="${x?'ok':''}${fil&&!p.includes(fil)?' dim':''}">${n(0)} – ${n(1)}<small>${esc(NG()?tag:name(m))}${x&&x.a!=null?' · '+(x.w===p[0]?x.a+'–'+x.b:x.b+'–'+x.a):''}</small></button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+    return`<td><button data-h="${m.id}" class="${x?'ok':''}${fil&&!p.includes(fil)?' dim':''}">${n(0)} – ${n(1)}<small>${esc(NG()?tag:name(m))}${x&&x.a!=null?' · '+(x.w===p[0]?x.a+'–'+x.b:x.b+'–'+x.a):''}</small></button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>${F2()&&S.qui&&!M.every(m=>m.k!=='G'||S.r[m.id])?'<p class="ley">«Mejor 2.º» y «2.º n.º 3»: el primero y el tercero al ordenar por resultados a los segundos de todos los grupos. Igual con los terceros y los cuartos.</p>':''}`}
+/* una hoja A4 por pista, con una casilla por equipo para marcar quién gana */
+function hojas(){
+  const M=Object.values(B).sort((a,b)=>H[a.id].m-H[b.id].m),nom=m=>m.k==='G'?'grupo '+L[m.g]:'TF'.includes(m.k)?CA[m.g].toLowerCase():'';
+  $('#hojas').innerHTML=Array.from({length:S.pi},(_,i)=>{const Q=M.filter(m=>H[m.id].p===i+1);if(!Q.length)return'';
+    const uno=q=>[...new Set(q.map(nom))].filter(Boolean),ma=uno(Q.filter(m=>m.k==='G')),ta=uno(Q.filter(m=>m.k!=='G'));
+    return`<section><h2>Pista ${i+1}</h2><p>${esc(S.n)}${ma.length?'. Mañana: '+ma.join(', '):''}${ta.length?'. Tarde: '+ta.join(', '):''}. <b>Marca la casilla del equipo que gana.</b></p><table>${Q.map((m,j)=>{const a=Q[j-1],x=S.r[m.id],p=pair(m),pa=a&&H[m.id].m-H[a.id].m>(S.du+S.gap)*2,ex=m.k==='F'||!'GT'.includes(m.k)?name(m):(m.k==='G'?ma:ta).length>1?nom(m):'',c=k=>`<td class="${p[k]?'eqp':'por'}">${esc(lab(m,k))}</td>`,z=k=>`<td class="cas"><i>${x&&x.w===p[k]?'X':''}</i></td>`;
+      return`${pa?`<tr class="ban"><td colspan="5">Pausa hasta las ${hm(H[m.id].m)}</td></tr>`:''}<tr><th>${hm(H[m.id].m)}${ex?`<small>${esc(ex)}</small>`:''}</th>${c(0)}${z(0)}${z(1)}${c(1)}</tr>`}).join('')}</table></section>`}).join('')}
+addEventListener('afterprint',()=>document.body.classList.remove('pista'));
 function pick(id){const m=B[id],p=pair(m);if(S.r[id])return edit(m);if(!p[0]||!p[1])return toast('Aún no se saben los dos equipos.');
   open(`<h3>¿Quién ganó?</h3><div class="bt">${p.map(t=>`<button data-x="${t}">${esc(T(t).n)}</button>`).join('')}<button data-x="no">Cancelar</button></div>`,t=>score(m,t))}
 function gList(q){const k=q[0],g=+q.slice(1);open(`<h3>${k==='G'?'Grupo '+L[g]:CA[g]}</h3><p>Toca un partido para apuntarlo o corregirlo.</p>${Object.values(B).filter(m=>m.k===k&&m.g===g).sort((a,b)=>H[a.id].t-H[b.id].t).map(m=>{const x=S.r[m.id],p=pair(m),n=(t,r)=>x?.w===t&&t?`<strong>${esc(lb(r))}</strong>`:esc(lb(r)),sc=x&&x.a!=null?(x.w===p[0]?x.a+'–'+x.b:x.b+'–'+x.a):x?'Jugado':'Pista '+H[m.id].p;return`<button class="li" data-x="${m.id}"><i>${hm(H[m.id].m)}</i><span>${n(p[0],m.a)} – ${n(p[1],m.b)}</span><b>${sc}</b></button>`}).join('')}<div class="bt"><button class="p" data-x="no">Cerrar</button></div>`,pick);D.scrollTop=0}
@@ -308,7 +332,7 @@ function setup(){
   <label>Cambio de equipos<select id="ga">${o(S.gap,[0,2,3,5,8,10,15].map(n=>[n,n+' min']))}</select></label>${F2()?`<label>La tarde empieza a las<input type="time" id="ta" value="${hm(S.tar).padStart(5,'0')}"></label>`:''}<label${F2()?' hidden':''}>Pausa antes de las finales<select id="co">${o(S.com,[0,15,30,45,60,90,120].map(n=>[n,n?n+' min':'Sin pausa']))}</select></label>
   <label>Grupos<select id="gn">${o(S.ng,[[0,'Sin grupos'],[1,'Todos contra todos'],...[2,3,4,5,6].map(n=>[n,n+' grupos'])])}</select></label><label>En el grupo juegan<select id="vu">${o(S.vu,[[1,'Una vez'],[1.5,'Una vez y 2 partidos más'],[2,'Ida y vuelta'],[3,'3 veces'],[4,'4 veces']])}</select></label><label${F2()?' hidden':''}>Pasan al cuadro oro<select id="qu">${o(S.q,[1,2,3,4,8].map(n=>[n,n+' por grupo']))}</select></label>
   <label>Retraso<select id="re">${o(S.ret,[0,5,10,15,20,25,30,40,50,60,75,90,120].map(n=>[n,n?n+' min':'Vamos a la hora']))}</select></label></div>
-  ${F2()?`<label class="ck"><input type="checkbox" id="qi"${S.qui?' checked':''}>Los 5.º de grupo también juegan por la tarde, en cobre</label><label class="ck"><input type="checkbox" id="te"${S.ter?' checked':''}>Partido por el 3.er puesto</label><label class="ck"><input type="checkbox" id="sq"${S.fs?' checked':''}>Finales a horas distintas, para poder verlas todas</label>${S.fs?'':`<label>Hora de las finales, todas a la vez<input type="time" id="hf" value="${hm(S.hf).padStart(5,'0')}"></label>`}`:''}<label class="ck"${F2()?' hidden':''}><input type="checkbox" id="rp"${S.rep?' checked':''}>Segundo cuadro para el resto (plata, o repesca si no hay grupos)</label>
+  ${F2()?`<label class="ck"><input type="checkbox" id="qi"${S.qui?' checked':''}>Todos los equipos juegan por la tarde (si no, solo los 4 primeros de cada grupo)</label><label class="ck"><input type="checkbox" id="te"${S.ter?' checked':''}>Partido por el 3.er puesto</label><label class="ck"><input type="checkbox" id="sq"${S.fs?' checked':''}>Finales a horas distintas, para poder verlas todas</label>${S.fs?'':`<label>Hora de las finales, todas a la vez<input type="time" id="hf" value="${hm(S.hf).padStart(5,'0')}"></label>`}`:''}<label class="ck"${F2()?' hidden':''}><input type="checkbox" id="rp"${S.rep?' checked':''}>Segundo cuadro para el resto (plata, o repesca si no hay grupos)</label>
   <p style="font-size:24px;font-weight:700" id="fi" role="status"></p><div class="bt"><button class="p" data-x="no">Listo</button></div>`,()=>{});sum()}
 const pj=()=>Math.min(...S.eq.map(t=>Object.values(B).filter(m=>m.k==='G'&&(m.a.t===t.id||m.b.t===t.id)).length))+(F2()?0:S.rep?1:0);
 const sum=()=>{const e=$('#fi');if(e)e.textContent=`${Object.keys(B).length} partidos${NG()?`, cada equipo juega al menos ${pj()} en su grupo`:''}. Acaba hacia las ${hm(fin)}`};
@@ -349,7 +373,7 @@ function up(e){if(!G||e.pointerId!==G.id)return;const g=G,h=g.g&&e.type==='point
   if(h==='win')score(g.m,g.t.dataset.t);
   else if(h){const a=S.eq.findIndex(t=>t.id===g.t.dataset.t),b=S.eq.findIndex(t=>t.id===h.dataset.t),x=S.eq[a].n,y=S.eq[b].n;act(()=>{[S.eq[a],S.eq[b]]=[S.eq[b],S.eq[a]]});toast(`${x} y ${y} cambian de sitio.`)}}
 document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
-$('#br').addEventListener('click',e=>{if(sup)return;const hb=e.target.closest('[data-h]');if(hb)return pick(hb.dataset.h);if(e.target.id==='pr')return window.print();const gb=e.target.closest('[data-g]');if(gb)return gList(gb.dataset.g);const t=e.target.closest('.t');if(!t||!t.dataset.t)return;const m=B[t.closest('.m').dataset.m];S.r[m.id]?edit(m):t.classList.contains('go')&&score(m,t.dataset.t)});
+$('#br').addEventListener('click',e=>{if(sup)return;const hb=e.target.closest('[data-h]');if(hb)return pick(hb.dataset.h);if(e.target.id==='pr')return window.print();if(e.target.id==='pp'){hojas();document.body.classList.add('pista');return window.print()}const gb=e.target.closest('[data-g]');if(gb)return gList(gb.dataset.g);const t=e.target.closest('.t');if(!t||!t.dataset.t)return;const m=B[t.closest('.m').dataset.m];S.r[m.id]?edit(m):t.classList.contains('go')&&score(m,t.dataset.t)});
 $('#br').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.t')){e.preventDefault();e.target.click()}});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.t'))e.preventDefault()});
 
